@@ -2,6 +2,7 @@ package com.terrabovino.backend.service.impl;
 
 import com.terrabovino.backend.dto.request.BovinoRequestDTO;
 import com.terrabovino.backend.dto.response.BovinoResponseDTO;
+import com.terrabovino.backend.exception.ResourceNotFoundException;
 import com.terrabovino.backend.model.Bovino;
 import com.terrabovino.backend.model.Finca;
 import com.terrabovino.backend.model.Lote;
@@ -47,17 +48,18 @@ public class BovinoServiceImpl implements BovinoService {
     @Transactional(readOnly = true)
     public BovinoResponseDTO obtenerPorId(Long id) {
         Bovino bovino = bovinoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Bovino no encontrado con ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Bovino no encontrado con ID: " + id));
         return convertirAResponseDTO(bovino);
     }
 
     @Override
     public BovinoResponseDTO guardar(BovinoRequestDTO request) {
         Finca finca = fincaRepository.findById(request.getFincaId())
-                .orElseThrow(() -> new RuntimeException("Finca no encontrada"));
+                .orElseThrow(() -> new ResourceNotFoundException("Finca no encontrada con ID: " + request.getFincaId()));
 
-        Lote lote = request.getLoteId() != null ? loteRepository.findById(request.getLoteId()).orElse(null) : null;
-        Potrero potrero = request.getPotreroId() != null ? potreroRepository.findById(request.getPotreroId()).orElse(null) : null;
+        Lote lote = request.getLoteId() != null ? loteRepository.findById(request.getLoteId()).orElseThrow(() -> new ResourceNotFoundException("Lote no encontrado")) : null;
+        Potrero potrero = request.getPotreroId() != null ? potreroRepository.findById(request.getPotreroId()).orElseThrow(() -> new ResourceNotFoundException("Potrero no encontrado")) : null;
+        comprobarFinca(finca, lote, potrero);
 
         Bovino bovino = Bovino.builder()
                 .finca(finca)
@@ -76,30 +78,47 @@ public class BovinoServiceImpl implements BovinoService {
                 .observaciones(request.getObservaciones())
                 .build();
 
-        Bovino guardado = bovinoRepository.save(bovino);
-        return convertirAResponseDTO(guardado);
+        return convertirAResponseDTO(bovinoRepository.save(bovino));
     }
 
     @Override
     public BovinoResponseDTO actualizar(Long id, BovinoRequestDTO request) {
         Bovino bovino = bovinoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Bovino no encontrado con ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Bovino no encontrado con ID: " + id));
 
+        Finca finca = fincaRepository.findById(request.getFincaId()).orElseThrow(() -> new ResourceNotFoundException("Finca no encontrada"));
+        Lote lote = request.getLoteId() == null ? null : loteRepository.findById(request.getLoteId()).orElseThrow(() -> new ResourceNotFoundException("Lote no encontrado"));
+        Potrero potrero = request.getPotreroId() == null ? null : potreroRepository.findById(request.getPotreroId()).orElseThrow(() -> new ResourceNotFoundException("Potrero no encontrado"));
+        comprobarFinca(finca, lote, potrero);
+        bovino.setFinca(finca);
+        bovino.setLote(lote);
+        bovino.setPotrero(potrero);
+        bovino.setNumeroArete(request.getNumeroArete());
+        bovino.setSexo(request.getSexo());
+        bovino.setFechaNacimiento(request.getFechaNacimiento());
+        bovino.setPesoNacimientoKg(request.getPesoNacimientoKg());
+        bovino.setObservaciones(request.getObservaciones());
+        if (request.getFotoUrl() != null) bovino.setFotoUrl(request.getFotoUrl());
         if (request.getNombre() != null) bovino.setNombre(request.getNombre());
         if (request.getRaza() != null) bovino.setRaza(request.getRaza());
         if (request.getProposito() != null) bovino.setProposito(request.getProposito());
         if (request.getEstadoSalud() != null) bovino.setEstadoSalud(request.getEstadoSalud());
         if (request.getEstadoProductivo() != null) bovino.setEstadoProductivo(request.getEstadoProductivo());
 
-        Bovino actualizado = bovinoRepository.save(bovino);
-        return convertirAResponseDTO(actualizado);
+        return convertirAResponseDTO(bovinoRepository.save(bovino));
     }
 
     @Override
     public void eliminar(Long id) {
+        if (!bovinoRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Bovino no encontrado con ID: " + id);
+        }
         bovinoRepository.deleteById(id);
     }
 
+    private void comprobarFinca(Finca finca,Lote lote,Potrero potrero) {
+        if ((lote != null && !lote.getFinca().getId().equals(finca.getId())) || (potrero != null && !potrero.getFinca().getId().equals(finca.getId()))) throw new IllegalArgumentException("El lote y potrero deben pertenecer a la finca");
+    }
     private BovinoResponseDTO convertirAResponseDTO(Bovino b) {
         return BovinoResponseDTO.builder()
                 .id(b.getId())

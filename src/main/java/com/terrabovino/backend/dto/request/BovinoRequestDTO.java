@@ -1,16 +1,14 @@
 package com.terrabovino.backend.dto.request;
 
-import jakarta.validation.constraints.*;
-import lombok.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import lombok.Data;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Data
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
 public class BovinoRequestDTO {
-
     @NotNull(message = "El ID de la finca es obligatorio")
     private Long fincaId;
 
@@ -18,7 +16,6 @@ public class BovinoRequestDTO {
     private Long potreroId;
 
     @NotBlank(message = "El número de arete es obligatorio")
-    @Size(max = 30, message = "El número de arete no debe superar 30 caracteres")
     private String numeroArete;
 
     private String nombre;
@@ -32,7 +29,9 @@ public class BovinoRequestDTO {
     @NotNull(message = "La fecha de nacimiento es obligatoria")
     private LocalDate fechaNacimiento;
 
+    @Positive(message = "El peso de nacimiento debe ser un valor positivo")
     private BigDecimal pesoNacimientoKg;
+
     private Long padreId;
     private Long madreId;
 

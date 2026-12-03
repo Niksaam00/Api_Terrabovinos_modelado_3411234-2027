@@ -1,425 +1,54 @@
-
-
-(() => {
-  "use strict";
-
-  // Configuración de API REST
-  const API_CONFIG = {
-    baseUrl: "http://localhost:8080/api/v1", // URL base para despliegue backend futuro
-    timeout: 10000,
-    headers: {
-      "Content-Type": "application/json",
-      "Accept": "application/json"
-    }
-  };
-
-  /**
-   * Módulo Auxiliar para Llamadas a la API REST
-   */
-  const TerrabovinoAPI = {
-    /**
-     * Obtiene el token de autenticación (JWT) almacenado
-     */
-    getToken() {
-      return localStorage.getItem("tb_auth_token") || "";
-    },
-
-    /**
-     * Realiza peticiones HTTP genéricas con fetch()
-     */
-    async request(endpoint, options = {}) {
-      const url = `${API_CONFIG.baseUrl}${endpoint}`;
-      const headers = {
-        ...API_CONFIG.headers,
-        ...options.headers
-      };
-
-      const token = this.getToken();
-      if (token) {
-        headers["Authorization"] = `Bearer ${token}`;
-      }
-
-      const config = {
-        ...options,
-        headers
-      };
-
-      try {
-        /* 
-         * TODO [API REST]: Activar esta sección al conectar con el backend real:
-         * const response = await fetch(url, config);
-         * if (!response.ok) {
-         *   const errorData = await response.json().catch(() => ({}));
-         *   throw new Error(errorData.mensaje || `Error HTTP: ${response.status}`);
-         * }
-         * return await response.json();
-         */
-
-        // Simulación frontend para pruebas sin servidor backend
-        return new Promise((resolve) => {
-          setTimeout(() => {
-            resolve({ ok: true, timestamp: new Date().toISOString() });
-          }, 300);
-        });
-      } catch (error) {
-        console.error(`[TerrabovinoAPI Error] ${options.method || 'GET'} ${url}:`, error);
-        throw error;
-      }
-    },
-
-    // Métodos REST Helper
-    get(endpoint) {
-      return this.request(endpoint, { method: "GET" });
-    },
-
-    post(endpoint, data) {
-      return this.request(endpoint, {
-        method: "POST",
-        body: JSON.stringify(data)
-      });
-    },
-
-    put(endpoint, data) {
-      return this.request(endpoint, {
-        method: "PUT",
-        body: JSON.stringify(data)
-      });
-    },
-
-    delete(endpoint) {
-      return this.request(endpoint, { method: "DELETE" });
-    }
-  };
-
-  /**
-   * Módulo de Notificaciones Toast (Feedback al usuario)
-   */
-  function showToast(message, variant = "success") {
-    let container = document.getElementById("tb-toast-container");
-    if (!container) {
-      container = document.createElement("div");
-      container.id = "tb-toast-container";
-      container.className = "position-fixed bottom-0 end-0 p-3";
-      container.style.zIndex = "1090";
-      document.body.appendChild(container);
-    }
-
-    const toastEl = document.createElement("div");
-    toastEl.className = `alert alert-${variant} alert-dismissible fade show shadow-sm mb-2`;
-    toastEl.setAttribute("role", "alert");
-    toastEl.innerHTML = `
-      <div class="d-flex align-items-center gap-2">
-        <span>${message}</span>
-      </div>
-      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-    `;
-
-    container.appendChild(toastEl);
-
-    setTimeout(() => {
-      toastEl.classList.remove("show");
-      setTimeout(() => toastEl.remove(), 250);
-    }, 4000);
-  }
-
-  /**
-   * Convierte los datos de cualquier formulario HTML en un Objeto JSON
-   */
-  function formToJSON(form) {
-    const formData = new FormData(form);
-    const json = {};
-
-    formData.forEach((value, key) => {
-      // Manejo de valores numéricos, booleanos o múltiples
-      if (json[key] !== undefined) {
-        if (!Array.isArray(json[key])) {
-          json[key] = [json[key]];
-        }
-        json[key].push(value);
-      } else {
-        if (value === "true") json[key] = true;
-        else if (value === "false") json[key] = false;
-        else if (!isNaN(value) && value.trim() !== "" && !key.includes("fecha") && !key.includes("codigo") && !key.includes("arete") && !key.includes("telefono")) {
-          json[key] = Number(value);
-        } else {
-          json[key] = value;
-        }
-      }
-    });
-
-    return json;
-  }
-
-  /**
-   * Captura e Intercepta los envíos de formularios para procesamiento dinámico / API REST
-   */
-  function setupFormSubmissions() {
-    const forms = document.querySelectorAll("form");
-
-    forms.forEach((form) => {
-      form.addEventListener("submit", async (event) => {
-        // Intercepta siempre para evitar la recarga predeterminada de página
-        event.preventDefault();
-
-        // Validaciones nativas HTML5
-        if (!form.checkValidity()) {
-          event.stopPropagation();
-          form.classList.add("was-validated");
-          showToast("Por favor completa todos los campos requeridos correctamente.", "warning");
-          return;
-        }
-
-        form.classList.add("was-validated");
-
-        // Construir objeto payload JSON estandarizado
-        const payload = formToJSON(form);
-        const endpoint = form.getAttribute("data-api-endpoint") || form.getAttribute("action") || "/api/v1/recurso";
-        const method = form.getAttribute("method") ? form.getAttribute("method").toUpperCase() : "POST";
-
-        console.log(`[Form Submit] Método: ${method} | Endpoint: ${endpoint}`, payload);
-
-        try {
-          /* 
-           * PUNTO DE INTEGRACIÓN CON API REST:
-           * Descomentar para conectar con servidor real:
-           * const result = await TerrabovinoAPI.request(endpoint, { method, body: JSON.stringify(payload) });
-           */
-
-          // Respuesta simulada para pruebas locales de UI
-          const formName = form.getAttribute("id") || "Formulario";
-          showToast(`<strong>Operación exitosa:</strong> Registro procesado correctamente.`, "success");
-
-          // Cerrar modal asociado si el formulario estaba dentro de uno
-          const modalParent = form.closest(".modal");
-          if (modalParent && window.bootstrap) {
-            const modalInstance = window.bootstrap.Modal.getInstance(modalParent);
-            if (modalInstance) {
-              modalInstance.hide();
-            }
-          }
-
-          // Reiniciar formulario salvo que sea de búsqueda
-          if (!form.classList.contains("form-busqueda")) {
-            form.reset();
-            form.classList.remove("was-validated");
-          }
-
-        } catch (error) {
-          showToast(`Error al procesar la solicitud: ${error.message}`, "danger");
-        }
-      });
-    });
-  }
-
-  /**
-   * Búsqueda y Filtrado Dinámico de Registros en Tablas HTML
-   */
-  function setupTableFiltering() {
-    const tables = document.querySelectorAll("table.app-table");
-
-    tables.forEach((table, index) => {
-      const tbody = table.querySelector("tbody");
-      if (!tbody) return;
-
-      // Buscar si la vista ya tiene una barra de búsqueda dedicada
-      const existingFilterInput = document.querySelector(`input[data-table-target="#${table.id}"]`) ||
-                                  document.querySelector("input[type='search']");
-
-      if (existingFilterInput) {
-        existingFilterInput.addEventListener("input", () => {
-          filterTable(table, existingFilterInput.value);
-        });
-      }
-    });
-  }
-
-  /**
-   * Función auxiliar para filtrar filas de una tabla según un texto de búsqueda
-   */
-  function filterTable(table, queryText) {
-    const tbody = table.querySelector("tbody");
-    if (!tbody) return;
-
-    const query = queryText.toLowerCase().trim();
-    const rows = Array.from(tbody.querySelectorAll("tr:not(.empty-state-row)"));
-    let visibleCount = 0;
-
-    rows.forEach((row) => {
-      const text = row.textContent.toLowerCase();
-      const isMatch = !query || text.includes(query);
-      row.style.display = isMatch ? "" : "none";
-      if (isMatch) visibleCount++;
-    });
-
-    // Controlar estado vacío (empty state)
-    let emptyRow = tbody.querySelector(".empty-state-row");
-    if (visibleCount === 0 && query !== "") {
-      if (!emptyRow) {
-        emptyRow = document.createElement("tr");
-        emptyRow.className = "empty-state-row";
-        const colCount = table.querySelectorAll("th").length || 6;
-        emptyRow.innerHTML = `
-          <td colspan="${colCount}" class="text-center py-4 muted">
-            <div class="py-2">
-              <i class="bi bi-search display-6 d-block mb-2 text-muted"></i>
-              <span>No se encontraron registros que coincidan con "<strong>${queryText}</strong>"</span>
-            </div>
-          </td>
-        `;
-        tbody.appendChild(emptyRow);
-      } else {
-        emptyRow.classList.remove("d-none");
-      }
-    } else if (emptyRow) {
-      emptyRow.classList.add("d-none");
-    }
-
-    // Actualizar indicador de contador de registros si existe en la vista
-    const countBadge = document.querySelector(`[data-table-count="#${table.id}"]`);
-    if (countBadge) {
-      countBadge.textContent = `${visibleCount} registro(s)`;
-    }
-  }
-
-  /**
-   * Manejador de Modales CRUD (Carga dinámica de datos para Ver/Editar/Eliminar)
-   */
-  function setupCRUDModalHandlers() {
-    // Captura clicks en botones de acción dentro de tablas
-    document.addEventListener("click", async (event) => {
-      const btn = event.target.closest("button[data-bs-toggle='modal'], a[data-bs-toggle='modal']");
-      if (!btn) return;
-
-      const recordId = btn.getAttribute("data-id");
-      const targetModalId = btn.getAttribute("data-bs-target");
-      if (!targetModalId) return;
-
-      const modalEl = document.querySelector(targetModalId);
-      if (!modalEl) return;
-
-      // Modal de Confirmación de Eliminación
-      if (targetModalId.includes("Eliminar")) {
-        const confirmBtn = modalEl.querySelector("[data-action='confirm-delete']");
-        const idLabel = modalEl.querySelector("[data-field='record-id']");
-        if (idLabel) idLabel.textContent = recordId || "#--";
-        if (confirmBtn) {
-          confirmBtn.setAttribute("data-record-id", recordId || "");
-        }
-      }
-
-      // Modal de Edición (Carga datos en el formulario)
-      if (targetModalId.includes("Editar") && recordId) {
-        /*
-         * TODO [API REST]: Obtener datos actualizados del registro vía GET:
-         * const recordData = await TerrabovinoAPI.get(`/recurso/${recordId}`);
-         * populateForm(modalEl.querySelector("form"), recordData);
-         */
-        const row = btn.closest("tr");
-        if (row) {
-          const cells = row.querySelectorAll("td");
-          const form = modalEl.querySelector("form");
-          if (form && cells.length > 0) {
-            // Asigna los primeros valores visibles al formulario como demostración frontend
-            const inputs = form.querySelectorAll("input:not([type='hidden']), select, textarea");
-            inputs.forEach((input, i) => {
-              if (cells[i] && input.type !== "file" && input.type !== "password") {
-                input.value = cells[i].textContent.trim();
-              }
-            });
-          }
-        }
-      }
-
-      // Modal de Ver Detalle
-      if (targetModalId.includes("Ver") || targetModalId.includes("Detalle")) {
-        const row = btn.closest("tr");
-        if (row) {
-          const cells = row.querySelectorAll("td");
-          const detailContainer = modalEl.querySelector(".modal-detail-content");
-          if (detailContainer && cells.length > 0) {
-            let html = "<ul class='list-group list-group-flush'>";
-            cells.forEach((cell, idx) => {
-              const tableTh = cell.closest("table")?.querySelectorAll("th")[idx];
-              const headerText = tableTh ? tableTh.textContent.trim() : `Campo ${idx + 1}`;
-              if (headerText.toLowerCase() !== "acciones" && headerText.toLowerCase() !== "opciones") {
-                html += `<li class='list-group-item d-flex justify-content-between align-items-center'>
-                  <strong class='text-muted small'>${headerText}:</strong>
-                  <span>${cell.innerHTML.trim()}</span>
-                </li>`;
-              }
-            });
-            html += "</ul>";
-            detailContainer.innerHTML = html;
-          }
-        }
-      }
-    });
-
-    // Delegación para el botón de confirmar eliminación
-    document.addEventListener("click", async (event) => {
-      const confirmDeleteBtn = event.target.closest("[data-action='confirm-delete']");
-      if (!confirmDeleteBtn) return;
-
-      const recordId = confirmDeleteBtn.getAttribute("data-record-id");
-      console.log(`[API DELETE] Eliminando registro ID: ${recordId}`);
-
-      try {
-        /*
-         * TODO [API REST]: Activar petición de borrado:
-         * await TerrabovinoAPI.delete(`/recurso/${recordId}`);
-         */
-
-        showToast(`Registro #${recordId || ''} eliminado correctamente.`, "success");
-
-        const modalEl = confirmDeleteBtn.closest(".modal");
-        if (modalEl && window.bootstrap) {
-          const modalInstance = window.bootstrap.Modal.getInstance(modalEl);
-          if (modalInstance) modalInstance.hide();
-        }
-      } catch (error) {
-        showToast(`Error al eliminar registro: ${error.message}`, "danger");
-      }
-    });
-  }
-
-  /**
-   * Resaltado automático de enlace activo en la barra lateral según la URL actual
-   */
-  function highlightActiveNavLink() {
-    const currentPath = window.location.pathname;
-    const currentFile = currentPath.split("/").pop() || "index.html";
-
-    const navLinks = document.querySelectorAll(".app-sidebar nav a[href], .app-mobile-nav nav a[href]");
-    navLinks.forEach((link) => {
-      const href = link.getAttribute("href");
-      if (!href) return;
-      const hrefFile = href.split("/").pop();
-
-      if (hrefFile === currentFile) {
-        link.setAttribute("aria-current", "page");
-        link.classList.add("active");
-        
-        // Abrir el contenedor desplegable <details> padre
-        const parentDetails = link.closest("details");
-        if (parentDetails) {
-          parentDetails.setAttribute("open", "");
-        }
-      }
-    });
-  }
-
-  // Inicialización global al cargar el DOM
-  document.addEventListener("DOMContentLoaded", () => {
-    highlightActiveNavLink();
-    setupFormSubmissions();
-    setupTableFiltering();
-    setupCRUDModalHandlers();
-  });
-
-  // Exponer API globalmente en el scope window para uso avanzado
-  window.TerrabovinoApp = {
-    API: TerrabovinoAPI,
-    showToast,
-    filterTable
-  };
+/* TERRABOVINO: solicitudes reales, sin alterar CSS. */
+(()=>{'use strict';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s)), page=location.pathname.slice(1).replace(/\.html$/,''), main=()=> $('main')||document.body;
+const API={async request(p,o={}){const r=await fetch(p.startsWith('/api/')?p:'/api/v1/'+p.replace(/^\//,''),{credentials:'same-origin',...o,headers:{Accept:'application/json',...(o.body?{'Content-Type':'application/json'}:{}),...o.headers}});const t=await r.text();let d=null;try{d=t?JSON.parse(t):null}catch(e){if(r.ok)throw Error('Respuesta no JSON');}if(!r.ok)throw Error(d?.fieldErrors?Object.values(d.fieldErrors).join('; '):d?.message||'HTTP '+r.status);return d;},get(p){return this.request(p)},post(p,d){return this.request(p,{method:'POST',body:JSON.stringify(d)})},put(p,d){return this.request(p,{method:'PUT',body:JSON.stringify(d)})},delete(p){return this.request(p,{method:'DELETE'})}};
+function toast(m,v='success'){let c=$('#tb-toast-container');if(!c){c=document.createElement('div');c.id='tb-toast-container';c.className='position-fixed bottom-0 end-0 p-3';c.style.zIndex='1090';document.body.append(c);}const a=document.createElement('div');a.className='alert alert-'+v+' shadow-sm';a.setAttribute('role','alert');a.textContent=m;c.append(a);setTimeout(()=>a.remove(),7000)}
+const fail=e=>toast(e.message||String(e),'danger'), val=id=>$('#'+id)?.value?.trim()||'', num=id=>val(id)===''?null:Number(val(id)), form=id=>$('#'+id)?.closest('form'), list=async p=>{const d=await API.get(p);if(!Array.isArray(d))throw Error('Respuesta inesperada de '+p);return d;};
+function note(m,w=main()){const p=document.createElement('p');p.className='app-field-note mt-2 mb-2';p.textContent=m;w.prepend(p)}
+function field(f,id,label,type='text',req=true){if(!f)throw Error('Formulario no encontrado');let e=$('#'+id);if(e&&type==='select'&&e.tagName!=='SELECT'){const s=document.createElement('select');s.id=id;s.name=id;s.className='form-select';e.replaceWith(s);e=s;}if(!e){const d=document.createElement('div');d.className='col-md-6';const l=document.createElement('label');l.className='form-label';l.htmlFor=id;l.textContent=label;e=document.createElement(type==='select'?'select':'input');e.id=id;e.name=id;e.className=type==='select'?'form-select':'form-control';if(type!=='select')e.type=type;if(type==='number')e.step='any';d.append(l,e);($ ('.row',f)||f).append(d);}const l=$(`label[for="${id}"]`);if(l&&label)l.textContent=label;e.required=req;return e;}
+function opts(e,rows,label,blank='Seleccionar...',selected=''){e.replaceChildren(new Option(blank,''));rows.forEach(x=>e.add(new Option(label(x),String(x.id))));e.value=String(selected??'')}
+function choices(e,arr){e.replaceChildren(...arr.map(x=>new Option(x,x)))}
+function requireFields(ids){ids.forEach(id=>{const e=$('#'+id);if(!e)throw Error('Falta campo '+id);e.required=true;})}
+function bind(f,fn){if(!f)throw Error('Formulario no encontrado');f.dataset.tbBound='1';const b=$$('button',f).find(x=>!x.hasAttribute('data-bs-dismiss')&&/guardar|registrar|crear|ingresar|asignar|actualizar/i.test(x.textContent));if(b)b.type='submit';f.addEventListener('submit',async e=>{e.preventDefault();if(f.dataset.busy||!f.reportValidity())return;f.dataset.busy='1';if(b)b.disabled=true;try{await fn()}catch(err){fail(err)}finally{delete f.dataset.busy;if(b)b.disabled=false}})}
+async function finca(f,id='tb-finca',req=true){const e=field(f,id,'Finca','select',req);opts(e,await list('fincas'),x=>x.nombre+' · '+x.municipio,req?'Seleccionar finca':'Sin finca asignada');return e;}
+function finish(msg,url){alert(msg);location.assign(url)}
+function table(headers,rows,actions){const t=$('main table')||$('table');if(!t)return;const h=$('thead tr',t)||t.createTHead().insertRow();h.replaceChildren();[...headers,...(actions?['Acciones']:[])].forEach(x=>{const c=document.createElement('th');c.scope='col';c.textContent=x;h.append(c)});const b=t.tBodies[0]||t.createTBody();b.replaceChildren();if(!rows.length){const c=b.insertRow().insertCell();c.colSpan=headers.length+(actions?1:0);c.textContent='No hay registros.';return;}for(const [obj,cells] of rows){const r=b.insertRow();r._tbData=obj;cells.forEach(v=>r.insertCell().textContent=v==null||v===''?'—':String(v));if(actions)actions(r.insertCell(),obj);}}
+function link(parent,txt,url){const a=document.createElement('a');a.className='btn btn-sm btn-outline-success me-1';a.href=url;a.textContent=txt;parent.append(a)}
+function btn(parent,txt,fn){const b=document.createElement('button');b.type='button';b.dataset.tbReal='1';b.className='btn btn-sm btn-outline-secondary me-1';b.textContent=txt;b.addEventListener('click',async()=>{try{await fn()}catch(e){fail(e)}});parent.append(b)}
+function clearDemo(){for(const e of $$('main .app-kpi')){e.textContent='—';if(e.nextElementSibling)e.nextElementSibling.textContent='Indicador no conectado';}for(const e of $$('main .app-chart')){e.setAttribute('aria-label','Gráfico ilustrativo, sin datos reales');const n=e.nextElementSibling;if(n)n.textContent='Gráfico ilustrativo: pendiente de integración.';}for(const e of $$('main .app-empty'))e.hidden=true;for(const e of $$('main h2'))if(/registros de ejemplo/i.test(e.textContent))e.textContent='Registros de MySQL';for(const e of $$('main .app-pill'))if(/vista demostrativa/i.test(e.textContent))e.textContent='Datos reales';}
+function kpi(label,n){for(const e of $$('main .app-kpi'))if(e.previousElementSibling?.textContent.trim()===label){e.textContent=n;if(e.nextElementSibling)e.nextElementSibling.textContent='Datos MySQL';}}
+async function auth(){if(page==='login'){const f=form('correo');bind(f,async()=>{const d=await API.post('auth/login',{correo:val('correo'),contrasena:$('#contrasena').value});location.assign(d.redirect)});if($('#recordar')){$('#recordar').disabled=true;const l=$('label[for="recordar"]');if(l)l.textContent='Sesión temporal (30 minutos de inactividad)';}return;}if(page==='registro'){const f=form('correo');field(f,'documento','Documento de identidad');$('#documento').maxLength=30;const fi=$('#finca');if(fi){fi.value='';fi.disabled=true;const l=$('label[for="finca"]');if(l)l.textContent='Finca (se asigna después del registro)';}if($('#rol')){choices($('#rol'),['Ganadero (acceso general)']);$('#rol').disabled=true;const l=$('label[for="rol"]');if(l)l.textContent='Cuenta predeterminada';}$('#contrasena').minLength=8;bind(f,async()=>{if($('#contrasena').value!==$('#confirmar').value)throw Error('Las contraseñas no coinciden');await API.post('auth/registro',{nombreCompleto:val('nombre'),correo:val('correo'),documentoIdentidad:val('documento'),contrasena:$('#contrasena').value,fincaId:null});finish('Usuario registrado. Inicia sesión.','/login.html')});return;}if(/recuperacion|verificar-codigo|crear-nueva-contrasena/.test(page))note('Recuperación pendiente: requiere un servicio de correo seguro. No se realizan cambios.');}
+async function bovino(edit){const f=form('campo-c-digo-del-bovino'), fi=await finca(f), lo=field(f,'campo-lote','Lote','select',false), po=field(f,'tb-potrero','Potrero','select',false), pr=field(f,'tb-proposito','Propósito','select');choices(pr,['Leche','Carne','Doble propósito']);field(f,'tb-salud','Estado de salud').value='Sano';field(f,'tb-estado','Estado productivo').value='Activo';field(f,'campo-peso-kg','Peso al nacimiento (kg)','number',false).step='any';requireFields(['campo-c-digo-del-bovino','campo-raza','campo-sexo','campo-fecha-de-nacimiento']);choices($('#campo-sexo'),['','Hembra','Macho']);const [ls,ps]=await Promise.all([list('lotes'),list('potreros')]);const rel=()=>{opts(lo,ls.filter(x=>String(x.fincaId)===fi.value),x=>x.nombre,'Sin lote');opts(po,ps.filter(x=>String(x.fincaId)===fi.value),x=>x.nombre,'Sin potrero')};fi.addEventListener('change',rel);rel();const id=new URLSearchParams(location.search).get('id');let old={};const map={'campo-c-digo-del-bovino':'numeroArete','campo-nombre':'nombre','campo-raza':'raza','campo-sexo':'sexo','campo-fecha-de-nacimiento':'fechaNacimiento','campo-peso-kg':'pesoNacimientoKg','campo-observaciones':'observaciones','tb-proposito':'proposito','tb-salud':'estadoSalud','tb-estado':'estadoProductivo'};if(edit){if(!id){note('Selecciona un bovino desde el listado.');return;}old=await API.get('bovinos/'+encodeURIComponent(id));fi.value=old.fincaId;rel();lo.value=old.loteId??'';po.value=old.potreroId??'';for(const [i,k] of Object.entries(map)){const e=$('#'+i);if(e.tagName==='SELECT'&&old[k]&&![...e.options].some(o=>o.value===old[k]))e.add(new Option(old[k],old[k]));e.value=old[k]??'';}}else for(const i of ['campo-c-digo-del-bovino','campo-nombre','campo-raza','campo-peso-kg','campo-observaciones'])$('#'+i).value='';bind(f,async()=>{const d={...Object.fromEntries(Object.entries(map).map(([i,k])=>[k,val(i)])),fincaId:Number(fi.value),loteId:num('campo-lote'),potreroId:num('tb-potrero'),pesoNacimientoKg:num('campo-peso-kg'),padreId:old.padreId??null,madreId:old.madreId??null,fotoUrl:old.fotoUrl??null};if(edit)await API.put('bovinos/'+encodeURIComponent(id),d);else await API.post('bovinos',d);finish('Bovino guardado.','/mi-ganado/listado-bovinos.html')});}
+async function potrerosForm(edit=false){const f=form('campo-nombre-del-potrero'),fi=await finca(f);field(f,'tb-codigo','Código del potrero');field(f,'tb-pasto','Tipo de pasto');requireFields(['campo-nombre-del-potrero','campo-rea-hect-reas','campo-capacidad-de-animales','campo-estado']);$('#campo-rea-hect-reas').step='any';$('#campo-rea-hect-reas').min='0.01';$('#campo-capacidad-de-animales').min='1';for(const i of ['campo-nombre-del-potrero','campo-rea-hect-reas','campo-capacidad-de-animales','campo-ubicaci-n','campo-observaciones'])if($('#'+i))$('#'+i).value='';choices($('#campo-estado'),['Disponible','Ocupado','En descanso']);note('Ubicación se guardará en observaciones (no tiene columna propia).',f);const id=new URLSearchParams(location.search).get('id');if(edit){const old=(await list('potreros')).find(x=>String(x.id)===id);if(!old){note('Selecciona un potrero desde el listado.');return;}fi.value=old.fincaId;fi.disabled=true;for(const [i,k] of Object.entries({'campo-nombre-del-potrero':'nombre','tb-codigo':'codigoPotrero','tb-pasto':'tipoPasto','campo-rea-hect-reas':'areaHectareas','campo-capacidad-de-animales':'capacidadBovinos','campo-estado':'estado','campo-observaciones':'observaciones'})){const e=$('#'+i);if(e.tagName==='SELECT'&&old[k]&&![...e.options].some(o=>o.value===old[k]))e.add(new Option(old[k],old[k]));e.value=old[k]??'';}}bind(f,async()=>{const data={fincaId:Number(fi.value),nombre:val('campo-nombre-del-potrero'),codigoPotrero:val('tb-codigo'),areaHectareas:num('campo-rea-hect-reas'),capacidadBovinos:num('campo-capacidad-de-animales'),tipoPasto:val('tb-pasto'),estado:val('campo-estado'),observaciones:[val('campo-ubicaci-n')&&'Ubicación: '+val('campo-ubicaci-n'),val('campo-observaciones')].filter(Boolean).join(' | ')};if(edit)await API.put('potreros/'+encodeURIComponent(id),data);else await API.post('potreros',data);finish('Potrero guardado.','/potreros/listado-potreros.html')})}
+async function lotesForm(){const modal=$('#modalRegistrar'),f=modal&&$('form',modal);if(!f)throw Error('No existe modal de registro de lotes');const body=$('.modal-body',f);body.replaceChildren();const grid=document.createElement('div');grid.className='row g-3';body.append(grid);const fi=await finca(f);field(f,'tb-lote-nombre','Nombre del lote');field(f,'tb-lote-codigo','Código del lote');field(f,'tb-lote-cat','Categoría');field(f,'tb-lote-obs','Observaciones','text',false);const b=document.createElement('button');b.className='btn btn-success mb-3';b.type='button';b.textContent='Registrar lote';b.dataset.bsToggle='modal';b.dataset.bsTarget='#modalRegistrar';main().prepend(b);bind(f,async()=>{await API.post('lotes',{fincaId:Number(fi.value),nombre:val('tb-lote-nombre'),codigoLote:val('tb-lote-codigo'),categoria:val('tb-lote-cat'),observaciones:val('tb-lote-obs')});location.reload()})}
+async function fincasForm(){const f=form('gfi-nombre'),map={'gfi-nombre':'nombre','gfi-municipio':'municipio','gfi-area':'areaHectareas','gfi-proposito':'proposito','gfi-responsable':'responsable','gfi-estado':'estado'};requireFields(Object.keys(map));$('#gfi-area').step='any';$('#gfi-area').min='0.01';let id=null;bind(f,async()=>{const d=Object.fromEntries(Object.entries(map).map(([i,k])=>[k,i==='gfi-area'?num(i):val(i)]));if(id)await API.put('fincas/'+id,d);else await API.post('fincas',d);location.reload()});const [a,b]=await Promise.all([list('fincas'),list('bovinos')]);table(['Finca','Ubicación','Área','Propósito','Cabezas','Responsable','Estado'],a.map(x=>[x,[x.nombre,x.municipio,x.areaHectareas,x.proposito,b.filter(y=>y.fincaId===x.id).length,x.responsable,x.estado]]),(c,x)=>{btn(c,'Editar',()=>{id=x.id;for(const [i,k] of Object.entries(map)){const e=$('#'+i);if(e.tagName==='SELECT'&&![...e.options].some(o=>o.value===x[k]))e.add(new Option(x[k],x[k]));e.value=x[k]??'';}f.scrollIntoView()});btn(c,'Eliminar',async()=>{if(confirm('Eliminar la finca puede borrar registros asociados. ¿Continuar?')){await API.delete('fincas/'+x.id);location.reload()}})})}
+async function actividad(mode,me){const ids=mode==='rac'?['rac-titulo','rac-categoria','rac-fecha','rac-inicio','rac-fin','rac-ubicacion','rac-observaciones','rac-operario']:mode==='pac'?['pac-titulo','pac-tipo','pac-fecha','pac-hora',null,'pac-objetivo','pac-notas','pac-responsable']:['aat-tarea',null,'aat-fecha','aat-hora',null,'aat-ubicacion','aat-instrucciones','aat-trabajador'];const f=form(ids[0]),fi=await finca(f),codigo=field(f,'tb-act-codigo','Código identificador');codigo.value='ACT-'+crypto.randomUUID().slice(0,12);const pri=field(f,mode==='aat'?'aat-prioridad':'tb-prioridad','Prioridad','select');choices(pri,['Media','Baja','Alta','Urgente']);const est=field(f,mode==='rac'?'rac-estado':'tb-act-estado','Estado','select');choices(est,['Pendiente','En Proceso','Completada','Cancelada']);const cat=ids[1]?$('#'+ids[1]):field(f,'tb-act-cat','Categoría');cat.required=true;const resp=field(f,ids[7],'Responsable','select',mode==='aat');opts(resp,await list('auth/usuarios'),x=>x.nombreCompleto,'Sin asignar',me.id);const lo=field(f,'tb-act-lote','Lote','select',false),po=field(f,'tb-act-potrero','Potrero','select',false);const [ls,ps]=await Promise.all([list('lotes'),list('potreros')]);const rel=()=>{opts(lo,ls.filter(x=>String(x.fincaId)===fi.value),x=>x.nombre,'Sin lote');opts(po,ps.filter(x=>String(x.fincaId)===fi.value),x=>x.nombre,'Sin potrero')};fi.addEventListener('change',rel);rel();requireFields([ids[0],ids[2]]);if($('#pac-recurrencia')){choices($('#pac-recurrencia'),['Evento único']);note('La API no crea recurrencias.',f)}bind(f,async()=>{const inicio=val(ids[3]),fin=ids[4]?val(ids[4]):'';if(inicio&&fin&&fin<=inicio)throw Error('Hora final debe ser posterior a la inicial');await API.post('actividades',{fincaId:Number(fi.value),codigoIdentificador:codigo.value,titulo:val(ids[0]),categoria:cat.value,prioridad:pri.value,fechaProgramada:val(ids[2]),horaInicio:inicio||null,horaFin:fin||null,ubicacion:val(ids[5]),observaciones:val(ids[6]),estado:est.value,loteId:num('tb-act-lote'),potreroId:num('tb-act-potrero'),responsableId:resp.value?Number(resp.value):null});finish('Actividad guardada.','/actividades/listado-actividades.html')})}
+async function leche(me){const f=form('reg-lec-sujeto'),bo=field(f,'reg-lec-sujeto','Bovino','select');opts(bo,(await list('bovinos')).filter(x=>x.sexo==='Hembra'),x=>x.numeroArete+' · '+(x.nombre||''));const ma=field(f,'reg-lec-litros','Litros mañana','number'),ta=field(f,'tb-litros-tarde','Litros tarde','number');ma.min=ta.min='0.01';ma.step=ta.step='any';requireFields(['reg-lec-fecha']);if($('#reg-lec-turno')){choices($('#reg-lec-turno'),['Registro diario']);$('#reg-lec-turno').disabled=true}for(const i of ['reg-lec-destino','reg-lec-obs'])if($('#'+i))$('#'+i).disabled=true;const resp=field(f,'reg-lec-responsable','Responsable','select',false);opts(resp,await list('auth/usuarios'),x=>x.nombreCompleto,'Sin asignar',me.id);note('El DTO exige ambos turnos positivos; destino y observaciones no existen en la API actual.',f);bind(f,async()=>{await API.post('produccion-leche',{bovinoId:Number(bo.value),fechaOrdeno:val('reg-lec-fecha'),litrosManana:num('reg-lec-litros'),litrosTarde:num('tb-litros-tarde'),responsableId:resp.value?Number(resp.value):null});finish('Producción guardada.','/produccion/produccion-leche.html')})}
+async function usuario(){const f=form('rus-nombre');await finca(f,'rus-finca',false);requireFields(['rus-nombre','rus-correo','rus-documento','rus-clave','rus-confirmar']);$('#rus-clave').minLength=8;for(const i of ['rus-rol','rus-estado','rus-notas','rus-enviar','rus-cambiar'])if($('#'+i))$('#'+i).disabled=true;if($('#rus-rol'))choices($('#rus-rol'),['Ganadero (acceso general)']);if($('#rus-estado'))choices($('#rus-estado'),['Activo']);note('Registro general: sin privilegios administrativos ni envío de correo.',f);bind(f,async()=>{if($('#rus-clave').value!==$('#rus-confirmar').value)throw Error('Las contraseñas no coinciden');await API.post('auth/registro',{nombreCompleto:val('rus-nombre'),correo:val('rus-correo'),documentoIdentidad:val('rus-documento'),telefono:val('rus-telefono'),contrasena:$('#rus-clave').value,fincaId:num('rus-finca')});finish('Usuario guardado.','/administracion/gestion-usuarios.html')})}
+async function cambiar(){const f=form('pwd-actual');requireFields(['pwd-actual','pwd-nueva','pwd-confirmar']);if($('#pwd-cerrar-otras'))$('#pwd-cerrar-otras').disabled=true;bind(f,async()=>{if($('#pwd-nueva').value!==$('#pwd-confirmar').value)throw Error('Las contraseñas no coinciden');await API.post('auth/contrasena',{actual:$('#pwd-actual').value,nueva:$('#pwd-nueva').value});finish('Contraseña actualizada.','/login.html')})}
+async function bovinosList(){const a=await list('bovinos');table(['Código','Nombre','Raza','Sexo','Peso al nacimiento (kg)','Estado'],a.map(x=>[x,[x.numeroArete,x.nombre,x.raza,x.sexo,x.pesoNacimientoKg,x.estadoProductivo]]),(c,x)=>{link(c,'Ver','/mi-ganado/ficha-individual.html?id='+x.id);link(c,'Editar','/mi-ganado/editar-bovino.html?id='+x.id);btn(c,'Eliminar',async()=>{if(confirm('Eliminar este bovino y sus datos asociados?')){await API.delete('bovinos/'+x.id);location.reload()}})});link(main(),'Registrar bovino','/mi-ganado/registrar-bovino.html');kpi('Bovinos registrados',a.length);kpi('Lotes activos',(await list('lotes')).length)}
+async function potrerosList(){const [a,b]=await Promise.all([list('potreros'),list('bovinos')]);table(['Potrero','Área (ha)','Capacidad','Ocupación','Estado'],a.map(x=>[x,[x.nombre,x.areaHectareas,x.capacidadBovinos,b.filter(y=>y.potreroId===x.id).length,x.estado]]),(c,x)=>{link(c,'Ver','/potreros/detalles-potrero.html?id='+x.id);link(c,'Editar','/potreros/editar-potrero.html?id='+x.id)});link(main(),'Registrar potrero','/potreros/registrar-potrero.html')}
+async function lotesList(){const [a,b]=await Promise.all([list('lotes'),list('bovinos')]);table(['Código','Nombre','Finca','Categoría','Bovinos','Observaciones'],a.map(x=>[x,[x.codigoLote,x.nombre,x.fincaNombre,x.categoria,b.filter(y=>y.loteId===x.id).length,x.observaciones]]));kpi('Lotes activos',a.length)}
+async function actividadesList(){let a=await list('actividades');if(page.endsWith('pendientes'))a=a.filter(x=>['Pendiente','En Proceso'].includes(x.estado));if(page.endsWith('completadas'))a=a.filter(x=>x.estado==='Completada');table(['Fecha','Actividad','Categoría','Responsable','Prioridad','Estado'],a.map(x=>[x,[x.fechaProgramada,x.titulo,x.categoria,x.responsableNombre,x.prioridad,x.estado]]))}
+async function lecheList(){const a=await list('produccion-leche');table(['Fecha','Bovino','Mañana (L)','Tarde (L)','Total (L)','Responsable'],a.map(x=>[x,[x.fechaOrdeno,x.bovinoNombre||x.bovinoNumeroArete,x.litrosManana,x.litrosTarde,x.litrosTotal,x.responsableNombre]]))}
+async function usuariosList(){const a=await list('auth/usuarios');table(['ID','Nombre','Correo','Rol','Finca','Estado'],a.map(x=>[x,[x.id,x.nombreCompleto,x.correo,x.rol,x.fincaNombre,x.estado]]))}
+async function detalle(tipo){const id=new URLSearchParams(location.search).get('id');const d=tipo==='bovinos'?(id?await API.get('bovinos/'+encodeURIComponent(id)):null):(await list('potreros')).find(x=>String(x.id)===id);const c=$('main section.app-card');if(!c)return;c.replaceChildren();const h=document.createElement('h2');h.className='h4';h.textContent=d?d.nombre||d.numeroArete:'Selecciona un registro desde el listado';c.append(h);if(d){for(const k of (tipo==='bovinos'?['numeroArete','raza','sexo','fechaNacimiento','pesoNacimientoKg','fincaNombre','estadoProductivo','observaciones']:['codigoPotrero','fincaNombre','areaHectareas','tipoPasto','capacidadBovinos','estado','observaciones'])){const p=document.createElement('p');p.textContent=k+': '+(d[k]??'—');c.append(p)}}if($('main table'))table(['Registros relacionados'],[[null,['Consulta de registros relacionados pendiente de integración']]])}
+function perfil(me){const h=$('main h1');if(h)h.textContent='Perfil de usuario · '+me.nombreCompleto;const cards=$$('main .app-kpi');if(cards[0])cards[0].textContent=me.rol||'—';if(cards[1])cards[1].textContent=me.fincaNombre||'Sin asignar';if(cards[2])cards[2].textContent='Sesión actual';const map={'ID usuario':'id','Nombre completo':'nombreCompleto','Correo electrónico':'correo','Teléfono / Celular':'telefono','Documento de identidad':'documentoIdentidad','Cargo operativo':'rol','Finca asignada':'fincaNombre','Estado de la cuenta':'estado'};for(const label of $$('main .small.muted')){const k=map[label.textContent.trim()];if(k&&label.nextElementSibling)label.nextElementSibling.textContent=me[k]??'—';}note('Preferencias y otros indicadores de esta vista siguen siendo ilustrativos.');}
+async function editarPerfil(me){const f=form('epe-nombre');if(!f)throw Error('Formulario de perfil no encontrado');const fi=await finca(f,'epe-finca',false);fi.value=me.fincaId??'';const map={'epe-nombre':'nombreCompleto','epe-correo':'correo','epe-documento':'documentoIdentidad','epe-telefono':'telefono'};for(const [id,k] of Object.entries(map))$('#'+id).value=me[k]??'';requireFields(['epe-nombre','epe-correo','epe-documento']);if($('#epe-id')){$('#epe-id').value=me.id;$('#epe-id').readOnly=true}if($('#epe-cargo')){$('#epe-cargo').value=me.rol;$('#epe-cargo').readOnly=true}for(const e of $$('input,select,textarea',f))if(!Object.keys(map).includes(e.id)&&e!==fi&&e.id!=='epe-id'&&e.id!=='epe-cargo')e.disabled=true;note('Solo se guardan datos personales y finca; las preferencias aún no tienen API.',f);bind(f,async()=>{await API.put('auth/me',{...Object.fromEntries(Object.entries(map).map(([id,k])=>[k,val(id)])),fincaId:num('epe-finca')});finish('Perfil guardado.','/complementarios/perfil-usuario.html')});}
+function stopFake(){document.addEventListener('submit',e=>{if(!e.target.dataset.tbBound){e.preventDefault();e.stopImmediatePropagation();toast('Operación pendiente de integración. No se guardaron datos.','warning')}},true);document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.closest('form')?.dataset.tbBound||b.hasAttribute('data-bs-dismiss')||b.dataset.tbReal==='1')return;if(b.matches('[data-action="confirm-delete"]')||(/guardar|registrar|actualizar|eliminar|asignar|exportar|generar/i.test(b.textContent)&&!b.hasAttribute('data-bs-toggle'))){e.preventDefault();toast('Operación pendiente de integración.','warning')}},true)}
+function filters(){
+  const f=$$('main form').find(x=>!x.dataset.tbBound);if(!f||!$('main table'))return;
+  const buttons=$$('button',f).filter(x=>/filtrar|consultar|buscar/i.test(x.textContent));if(!buttons.length)return;
+  const rows=$$('main tbody tr').filter(r=>r._tbData);const data=rows.map(r=>r._tbData);
+  const maps={'lac-estado':'estado','lac-area':'categoria','lac-responsable':'responsableNombre','ape-prioridad':'prioridad','ape-responsable':'responsableNombre','aco-responsable':'responsableNombre','aco-area':'categoria','hac-categoria':'categoria','hac-operario':'responsableNombre','gus-rol':'rol','gus-estado':'estado','gus-finca':'fincaNombre'};
+  for(const [id,k] of Object.entries(maps)){const e=$('#'+id);if(e&&f.contains(e)){e.replaceChildren(new Option('Todos',''));[...new Set(data.map(x=>x[k]).filter(Boolean))].sort().forEach(x=>e.add(new Option(x,x)));}}
+  for(const id of ['ape-vencimiento','aco-periodo','lec-turno','his-linea']){const e=$('#'+id);if(e&&f.contains(e)){if(id==='ape-vencimiento')choices(e,['Todas las fechas','Hoy','Mañana','Próximos 7 días']);else if(id==='aco-periodo')choices(e,['Todas las fechas','Últimos 7 días','Mes actual']);else if(id==='lec-turno')choices(e,['Ambos turnos']);else choices(e,['Producción de leche']);}}
+  const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  const run=()=>{const now=new Date(),today=iso(now),tomorrow=iso(new Date(now.getFullYear(),now.getMonth(),now.getDate()+1)),next7=iso(new Date(now.getFullYear(),now.getMonth(),now.getDate()+7)),prev7=iso(new Date(now.getFullYear(),now.getMonth(),now.getDate()-7));for(const r of rows){const x=r._tbData;let ok=true;for(const [id,k] of Object.entries(maps))if($('#'+id)&&val(id)&&String(x[k]??'')!==val(id))ok=false;const q=(val('lac-buscar')||val('gus-buscar')).toLowerCase();if(q&&!r.textContent.toLowerCase().includes(q))ok=false;const date=x.fechaOrdeno||x.fechaProgramada||'';const from=val('hac-desde')||val('his-desde'),to=val('hac-hasta')||val('his-hasta');if(from&&date<from||to&&date>to||val('lec-fecha')&&date!==val('lec-fecha'))ok=false;const due=val('ape-vencimiento');if(due==='Hoy'&&date!==today||due==='Mañana'&&date!==tomorrow||due==='Próximos 7 días'&&(date<today||date>next7))ok=false;const period=val('aco-periodo'),closed=(x.fechaCompletada||date).slice(0,10);if(period==='Últimos 7 días'&&(closed<prev7||closed>today)||period==='Mes actual'&&!closed.startsWith(today.slice(0,7)))ok=false;r.hidden=!ok;}};
+  f.dataset.tbBound='1';buttons.forEach(b=>{b.type='button';b.addEventListener('click',run)});f.addEventListener('submit',e=>{e.preventDefault();run()});
+}
+const CONNECTED=new Set(["mi-ganado/registrar-bovino", "mi-ganado/editar-bovino", "mi-ganado/listado-bovinos", "mi-ganado/ficha-individual", "mi-ganado/gestion-lotes", "potreros/registrar-potrero", "potreros/editar-potrero", "potreros/listado-potreros", "potreros/ocupacion-potreros", "potreros/detalles-potrero", "administracion/gestion-fincas", "administracion/registrar-usuario", "administracion/gestion-usuarios", "actividades/registrar-actividad", "actividades/asignar-actividades", "calendario/programar-actividades", "actividades/listado-actividades", "actividades/actividades-pendientes", "actividades/actividades-completadas", "actividades/historial-actividades", "produccion/registro-diario-leche", "produccion/produccion-leche", "produccion/historial-produccion", "complementarios/cambiar-contrasena", "complementarios/perfil-usuario", "complementarios/editar-perfil", "paneles/dashboard-ganadero"]);
+const publicPages=new Set(['','PagPrincipal','login','registro','recuperacion_cuenta','publicas/introduccion-proyecto','publicas/verificar-codigo','publicas/crear-nueva-contrasena','publicas/acceso-denegado']);
+async function init(){stopFake();for(const a of $$('a[href]')){if(/^(salir|cerrar sesión)$/i.test(a.textContent.trim()))a.addEventListener('click',async e=>{e.preventDefault();try{await API.post('auth/logout',{});location.assign('/login.html')}catch(err){fail(err)}});if(new URL(a.href,location.href).pathname===location.pathname){a.classList.add('active');a.closest('details')?.setAttribute('open','')}}if(publicPages.has(page)){await auth();return;}let me;try{me=await API.get('auth/me')}catch(e){location.assign('/login.html');return;}let connected=true;if(CONNECTED.has(page)){clearDemo();for(const b of $$('main table tbody'))b.replaceChildren();}switch(page){case 'mi-ganado/registrar-bovino':await bovino(false);break;case 'mi-ganado/editar-bovino':await bovino(true);break;case 'mi-ganado/listado-bovinos':await bovinosList();break;case 'mi-ganado/ficha-individual':await detalle('bovinos');break;case 'mi-ganado/gestion-lotes':await lotesList();await lotesForm();break;case 'potreros/registrar-potrero':await potrerosForm();break;case 'potreros/editar-potrero':await potrerosForm(true);break;case 'potreros/listado-potreros':case 'potreros/ocupacion-potreros':await potrerosList();break;case 'potreros/detalles-potrero':await detalle('potreros');break;case 'administracion/gestion-fincas':await fincasForm();break;case 'administracion/registrar-usuario':await usuario();await usuariosList();break;case 'administracion/gestion-usuarios':await usuariosList();break;case 'actividades/registrar-actividad':await actividad('rac',me);await actividadesList();break;case 'actividades/asignar-actividades':await actividad('aat',me);await actividadesList();break;case 'calendario/programar-actividades':await actividad('pac',me);await actividadesList();break;case 'actividades/listado-actividades':case 'actividades/actividades-pendientes':case 'actividades/actividades-completadas':case 'actividades/historial-actividades':await actividadesList();break;case 'produccion/registro-diario-leche':await leche(me);await lecheList();break;case 'produccion/produccion-leche':case 'produccion/historial-produccion':await lecheList();break;case 'complementarios/cambiar-contrasena':await cambiar();break;case 'complementarios/perfil-usuario':perfil(me);break;case 'complementarios/editar-perfil':await editarPerfil(me);break;case 'paneles/dashboard-ganadero':{const [b,l,a]=await Promise.all([list('bovinos'),list('lotes'),list('actividades')]);kpi('Bovinos registrados',b.length);kpi('Lotes activos',l.length);table(['Actividad','Responsable','Fecha','Estado'],a.slice(-10).reverse().map(x=>[x,[x.titulo,x.responsableNombre,x.fechaProgramada,x.estado]]));const h=$('main h1');if(h)h.textContent='Panel general · '+me.nombreCompleto;break;}default:connected=false;}if(connected){note('Integración con MySQL. Los indicadores no disponibles muestran —.');filters()}else if(!page.startsWith('aprender/'))note('Vista demostrativa: los datos de ejemplo no representan registros de MySQL. Operaciones pendientes de integración.');}
+window.TerrabovinoApp={API,showToast:toast};document.addEventListener('DOMContentLoaded',()=>init().catch(fail));
 })();

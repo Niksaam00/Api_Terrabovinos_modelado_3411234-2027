@@ -1,7 +1,9 @@
 package com.terrabovino.backend.controller;
 
-import com.terrabovino.backend.model.Actividad;
-import com.terrabovino.backend.repository.ActividadRepository;
+import com.terrabovino.backend.dto.request.ActividadRequestDTO;
+import com.terrabovino.backend.dto.response.ActividadResponseDTO;
+import com.terrabovino.backend.service.ActividadService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,20 +16,20 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ActividadController {
 
-    private final ActividadRepository actividadRepository;
+    private final ActividadService actividadService;
 
     @GetMapping
-    public ResponseEntity<List<Actividad>> listarTodas() {
-        return ResponseEntity.ok(actividadRepository.findAll());
+    public ResponseEntity<List<ActividadResponseDTO>> listarTodas() {
+        return ResponseEntity.ok(actividadService.obtenerTodas());
     }
 
     @GetMapping("/finca/{fincaId}")
-    public ResponseEntity<List<Actividad>> listarPorFinca(@PathVariable Long fincaId) {
-        return ResponseEntity.ok(actividadRepository.findByFincaId(fincaId));
+    public ResponseEntity<List<ActividadResponseDTO>> listarPorFinca(@PathVariable Long fincaId) {
+        return ResponseEntity.ok(actividadService.obtenerPorFinca(fincaId));
     }
 
     @PostMapping
-    public ResponseEntity<Actividad> crear(@RequestBody Actividad actividad) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(actividadRepository.save(actividad));
+    public ResponseEntity<ActividadResponseDTO> crear(@Valid @RequestBody ActividadRequestDTO request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(actividadService.crear(request));
     }
 }

@@ -1,8 +1,12 @@
 package com.terrabovino.backend.dto.response;
 
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Data
 @NoArgsConstructor
@@ -11,8 +15,8 @@ import java.time.LocalDate;
 public class ProduccionLecheResponseDTO {
     private Long id;
     private Long bovinoId;
-    private String numeroArete;
-    private String nombreBovino;
+    private String bovinoNumeroArete;
+    private String bovinoNombre;
     private LocalDate fechaOrdeno;
     private BigDecimal litrosManana;
     private BigDecimal litrosTarde;
@@ -20,4 +24,7 @@ public class ProduccionLecheResponseDTO {
     private BigDecimal grasaPorcentaje;
     private BigDecimal proteinaPorcentaje;
     private Integer conteoCelulasSomaticas;
+    private Long responsableId;
+    private String responsableNombre;
+    private LocalDateTime createdAt;
 }

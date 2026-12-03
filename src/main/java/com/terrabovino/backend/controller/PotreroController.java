@@ -1,7 +1,9 @@
 package com.terrabovino.backend.controller;
 
-import com.terrabovino.backend.model.Potrero;
-import com.terrabovino.backend.repository.PotreroRepository;
+import com.terrabovino.backend.dto.request.PotreroRequestDTO;
+import com.terrabovino.backend.dto.response.PotreroResponseDTO;
+import com.terrabovino.backend.service.PotreroService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,20 +16,24 @@ import java.util.List;
 @RequiredArgsConstructor
 public class PotreroController {
 
-    private final PotreroRepository potreroRepository;
+    private final PotreroService potreroService;
 
     @GetMapping
-    public ResponseEntity<List<Potrero>> listarTodos() {
-        return ResponseEntity.ok(potreroRepository.findAll());
+    public ResponseEntity<List<PotreroResponseDTO>> listarTodos() {
+        return ResponseEntity.ok(potreroService.obtenerTodos());
     }
 
     @GetMapping("/finca/{fincaId}")
-    public ResponseEntity<List<Potrero>> listarPorFinca(@PathVariable Long fincaId) {
-        return ResponseEntity.ok(potreroRepository.findByFincaId(fincaId));
+    public ResponseEntity<List<PotreroResponseDTO>> listarPorFinca(@PathVariable Long fincaId) {
+        return ResponseEntity.ok(potreroService.obtenerPorFinca(fincaId));
     }
 
     @PostMapping
-    public ResponseEntity<Potrero> crear(@RequestBody Potrero potrero) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(potreroRepository.save(potrero));
+    public ResponseEntity<PotreroResponseDTO> crear(@Valid @RequestBody PotreroRequestDTO request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(potreroService.crear(request));
+    }
+    @PutMapping("/{id}")
+    public ResponseEntity<PotreroResponseDTO> actualizar(@PathVariable Long id,@Valid @RequestBody PotreroRequestDTO request) {
+        return ResponseEntity.ok(potreroService.actualizar(id,request));
     }
 }
