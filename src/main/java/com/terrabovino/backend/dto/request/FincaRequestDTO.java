@@ -1,15 +1,13 @@
 package com.terrabovino.backend.dto.request;
 
-import jakarta.validation.constraints.*;
-import lombok.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import lombok.Data;
 import java.math.BigDecimal;
 
 @Data
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
 public class FincaRequestDTO {
-
     @NotBlank(message = "El nombre de la finca es obligatorio")
     private String nombre;
 
@@ -17,7 +15,7 @@ public class FincaRequestDTO {
     private String municipio;
 
     @NotNull(message = "El área en hectáreas es obligatoria")
-    @Positive(message = "El área debe ser mayor a 0")
+    @Positive(message = "El área debe ser un valor positivo")
     private BigDecimal areaHectareas;
 
     @NotBlank(message = "El propósito es obligatorio")
