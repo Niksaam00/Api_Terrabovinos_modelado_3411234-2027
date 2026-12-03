@@ -1,0 +1,33 @@
+package com.terrabovino.backend.model;
+
+import jakarta.persistence.*;
+import java.time.*;
+import java.math.BigDecimal;
+import lombok.*;
+@Entity
+@Table(name = "gestaciones")
+@Getter @Setter @NoArgsConstructor @AllArgsConstructor
+public class Gestacion {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "hembra_id", nullable = false)
+    private Bovino hembra;
+    @Column(name = "fecha_confirmacion", nullable = false)
+    private LocalDate fechaConfirmacion;
+    @Column(name = "metodo_diagnostico", nullable = false, columnDefinition = "ENUM('Palpacion', 'Ecografia', 'Analisis Sanguineo')")
+    private String metodoDiagnostico;
+    @Column(name = "dias_gestacion_estimados", nullable = false)
+    private Integer diasGestacionEstimados;
+    @Column(name = "fecha_probable_parto", nullable = false)
+    private LocalDate fechaProbableParto;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "veterinario_id", nullable = true)
+    private Usuario veterinario;
+    @Column(name = "estado_gestacion", nullable = false, columnDefinition = "ENUM('En Curso', 'Parto Normal', 'Aborto', 'Interrumpida')")
+    private String estadoGestacion;
+    @Column(name = "created_at", updatable = false)
+    private LocalDateTime createdAt;
+    @PrePersist
+    void inicializarFecha() { if (createdAt == null) createdAt = LocalDateTime.now(); }
+}
