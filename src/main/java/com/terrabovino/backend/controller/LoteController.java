@@ -1,7 +1,9 @@
 package com.terrabovino.backend.controller;
 
-import com.terrabovino.backend.model.Lote;
-import com.terrabovino.backend.repository.LoteRepository;
+import com.terrabovino.backend.dto.request.LoteRequestDTO;
+import com.terrabovino.backend.dto.response.LoteResponseDTO;
+import com.terrabovino.backend.service.LoteService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,20 +16,20 @@ import java.util.List;
 @RequiredArgsConstructor
 public class LoteController {
 
-    private final LoteRepository loteRepository;
+    private final LoteService loteService;
 
     @GetMapping
-    public ResponseEntity<List<Lote>> listarTodos() {
-        return ResponseEntity.ok(loteRepository.findAll());
+    public ResponseEntity<List<LoteResponseDTO>> listarTodos() {
+        return ResponseEntity.ok(loteService.obtenerTodos());
     }
 
     @GetMapping("/finca/{fincaId}")
-    public ResponseEntity<List<Lote>> listarPorFinca(@PathVariable Long fincaId) {
-        return ResponseEntity.ok(loteRepository.findByFincaId(fincaId));
+    public ResponseEntity<List<LoteResponseDTO>> listarPorFinca(@PathVariable Long fincaId) {
+        return ResponseEntity.ok(loteService.obtenerPorFinca(fincaId));
     }
 
     @PostMapping
-    public ResponseEntity<Lote> crear(@RequestBody Lote lote) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(loteRepository.save(lote));
+    public ResponseEntity<LoteResponseDTO> crear(@Valid @RequestBody LoteRequestDTO request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(loteService.crear(request));
     }
 }

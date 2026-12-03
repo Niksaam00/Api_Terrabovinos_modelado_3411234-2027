@@ -2,6 +2,7 @@ package com.terrabovino.backend.service.impl;
 
 import com.terrabovino.backend.dto.request.FincaRequestDTO;
 import com.terrabovino.backend.dto.response.FincaResponseDTO;
+import com.terrabovino.backend.exception.ResourceNotFoundException;
 import com.terrabovino.backend.model.Finca;
 import com.terrabovino.backend.repository.FincaRepository;
 import com.terrabovino.backend.service.FincaService;
@@ -30,7 +31,7 @@ public class FincaServiceImpl implements FincaService {
     @Transactional(readOnly = true)
     public FincaResponseDTO obtenerPorId(Long id) {
         Finca finca = fincaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Finca no encontrada con ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Finca no encontrada con ID: " + id));
         return convertirAResponseDTO(finca);
     }
 
@@ -50,7 +51,7 @@ public class FincaServiceImpl implements FincaService {
     @Override
     public FincaResponseDTO actualizar(Long id, FincaRequestDTO request) {
         Finca finca = fincaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Finca no encontrada con ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Finca no encontrada con ID: " + id));
         finca.setNombre(request.getNombre());
         finca.setMunicipio(request.getMunicipio());
         finca.setAreaHectareas(request.getAreaHectareas());
@@ -62,6 +63,9 @@ public class FincaServiceImpl implements FincaService {
 
     @Override
     public void eliminar(Long id) {
+        if (!fincaRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Finca no encontrada con ID: " + id);
+        }
         fincaRepository.deleteById(id);
     }
 

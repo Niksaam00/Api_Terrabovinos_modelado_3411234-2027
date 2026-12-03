@@ -1,6 +1,9 @@
 package com.terrabovino.backend.dto.response;
 
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -10,7 +13,6 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 public class BovinoResponseDTO {
-
     private Long id;
     private Long fincaId;
     private String fincaNombre;
@@ -24,6 +26,8 @@ public class BovinoResponseDTO {
     private String raza;
     private LocalDate fechaNacimiento;
     private BigDecimal pesoNacimientoKg;
+    private Long padreId;
+    private Long madreId;
     private String proposito;
     private String estadoSalud;
     private String estadoProductivo;
