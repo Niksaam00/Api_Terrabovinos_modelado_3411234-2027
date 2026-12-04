@@ -1,6 +1,8 @@
 package com.terrabovino.backend.model;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import java.time.*;
 import java.math.BigDecimal;
 import lombok.*;
@@ -17,6 +19,7 @@ public class RegistroEnfermedad {
     private String enfermedadNombre;
     @Column(name = "fecha_deteccion", nullable = false)
     private LocalDate fechaDeteccion;
+    @JdbcTypeCode(SqlTypes.ENUM)
     @Column(name = "severidad", nullable = false, columnDefinition = "ENUM('Leve', 'Moderada', 'Grave', 'Critica')")
     private String severidad;
     @Column(name = "requiere_aislamiento", nullable = false)

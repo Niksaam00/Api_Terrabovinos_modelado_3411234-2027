@@ -1,6 +1,8 @@
 package com.terrabovino.backend.model;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import java.time.*;
 import java.math.BigDecimal;
 import lombok.*;
@@ -15,6 +17,7 @@ public class Gestacion {
     private Bovino hembra;
     @Column(name = "fecha_confirmacion", nullable = false)
     private LocalDate fechaConfirmacion;
+    @JdbcTypeCode(SqlTypes.ENUM)
     @Column(name = "metodo_diagnostico", nullable = false, columnDefinition = "ENUM('Palpacion', 'Ecografia', 'Analisis Sanguineo')")
     private String metodoDiagnostico;
     @Column(name = "dias_gestacion_estimados", nullable = false)
@@ -24,6 +27,7 @@ public class Gestacion {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "veterinario_id", nullable = true)
     private Usuario veterinario;
+    @JdbcTypeCode(SqlTypes.ENUM)
     @Column(name = "estado_gestacion", nullable = false, columnDefinition = "ENUM('En Curso', 'Parto Normal', 'Aborto', 'Interrumpida')")
     private String estadoGestacion;
     @Column(name = "created_at", updatable = false)

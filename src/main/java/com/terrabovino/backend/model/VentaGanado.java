@@ -1,6 +1,8 @@
 package com.terrabovino.backend.model;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import java.time.*;
 import java.math.BigDecimal;
 import lombok.*;
@@ -24,6 +26,7 @@ public class VentaGanado {
     private BigDecimal valorTotalLiquidado;
     @Column(name = "guia_sanitaria_ica", nullable = false, length = 50)
     private String guiaSanitariaIca;
+    @JdbcTypeCode(SqlTypes.ENUM)
     @Column(name = "estado_pago", nullable = false, columnDefinition = "ENUM('Pagado', 'Pendiente')")
     private String estadoPago;
     @ManyToOne(fetch = FetchType.LAZY)

@@ -940,3 +940,5 @@ SELECT
 FROM `produccion_leche` `pl`
 JOIN `bovinos` `b` ON `pl`.`bovino_id` = `b`.`id`
 GROUP BY `b`.`finca_id`, `pl`.`fecha_ordeno`;
+
+SET FOREIGN_KEY_CHECKS = 1;

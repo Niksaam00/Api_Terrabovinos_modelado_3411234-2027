@@ -1,6 +1,8 @@
 package com.terrabovino.backend.model;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import java.time.*;
 import java.math.BigDecimal;
 import lombok.*;
@@ -15,6 +17,7 @@ public class Parto {
     private Bovino hembra;
     @Column(name = "fecha_parto", nullable = false)
     private LocalDate fechaParto;
+    @JdbcTypeCode(SqlTypes.ENUM)
     @Column(name = "tipo_parto", nullable = false, columnDefinition = "ENUM('Eutocico', 'Distocico', 'Cesarea')")
     private String tipoParto;
     @Column(name = "numero_crias", nullable = false)
