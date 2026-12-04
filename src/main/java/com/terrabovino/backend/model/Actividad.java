@@ -2,6 +2,10 @@ package com.terrabovino.backend.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.LocalDateTime;
@@ -14,59 +18,61 @@ import java.time.LocalDateTime;
 @Builder
 public class Actividad {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "finca_id", nullable = false)
-    private Finca finca;
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "finca_id", nullable = false)
+	private Finca finca;
 
-    @Column(name = "codigo_identificador", nullable = false, unique = true, length = 30)
-    private String codigoIdentificador;
+	@Column(name = "codigo_identificador", nullable = false, unique = true, length = 30)
+	private String codigoIdentificador;
 
-    @Column(nullable = false, length = 100)
-    private String titulo;
+	@Column(nullable = false, length = 100)
+	private String titulo;
 
-    @Column(nullable = false, length = 50)
-    private String categoria;
+	@Column(nullable = false, length = 50)
+	private String categoria;
 
-    @Column(nullable = false)
-    private String prioridad;
+	@JdbcTypeCode(SqlTypes.ENUM)
+	@Column(nullable = false, columnDefinition = "ENUM('Baja','Media','Alta','Urgente')")
+	private String prioridad;
 
-    @Column(name = "fecha_programada", nullable = false)
-    private LocalDate fechaProgramada;
+	@Column(name = "fecha_programada", nullable = false)
+	private LocalDate fechaProgramada;
 
-    @Column(name = "hora_inicio")
-    private LocalTime horaInicio;
+	@Column(name = "hora_inicio")
+	private LocalTime horaInicio;
 
-    @Column(name = "hora_fin")
-    private LocalTime horaFin;
+	@Column(name = "hora_fin")
+	private LocalTime horaFin;
 
-    @Column(length = 100)
-    private String ubicacion;
+	@Column(length = 100)
+	private String ubicacion;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "potrero_id")
-    private Potrero potrero;
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "potrero_id")
+	private Potrero potrero;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "lote_id")
-    private Lote lote;
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "lote_id")
+	private Lote lote;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "responsable_id")
-    private Usuario responsable;
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "responsable_id")
+	private Usuario responsable;
 
-    @Column(nullable = false)
-    private String estado;
+	@JdbcTypeCode(SqlTypes.ENUM)
+	@Column(nullable = false, columnDefinition = "ENUM('Pendiente','En Proceso','Completada','Cancelada')")
+	private String estado;
 
-    @Column(columnDefinition = "TEXT")
-    private String observaciones;
+	@Column(columnDefinition = "TEXT")
+	private String observaciones;
 
-    @Column(name = "fecha_completada")
-    private LocalDateTime fechaCompletada;
+	@Column(name = "fecha_completada")
+	private LocalDateTime fechaCompletada;
 
-    @Column(name = "created_at", updatable = false)
-    private LocalDateTime createdAt;
+	@Column(name = "created_at", updatable = false)
+	private LocalDateTime createdAt;
 }
