@@ -1,16 +1,21 @@
 package com.terrabovino.backend.service.impl;
-import com.terrabovino.backend.model.*;
-import com.terrabovino.backend.repository.*;
-import com.terrabovino.backend.dto.request.PesajeRequestDTO;
-import com.terrabovino.backend.dto.response.PesajeResponseDTO;
-import com.terrabovino.backend.service.PesajeService;
+import java.time.LocalDateTime;
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.http.HttpStatus;
+
+import com.terrabovino.backend.dto.request.PesajeRequestDTO;
+import com.terrabovino.backend.dto.response.PesajeResponseDTO;
+import com.terrabovino.backend.model.Pesaje;
+import com.terrabovino.backend.repository.BovinoRepository;
+import com.terrabovino.backend.repository.PesajeRepository;
+import com.terrabovino.backend.repository.UsuarioRepository;
+import com.terrabovino.backend.service.PesajeService;
+
 import lombok.RequiredArgsConstructor;
-import java.util.List;
-import java.time.LocalDateTime;
 @Service @RequiredArgsConstructor @Transactional
 public class PesajeServiceImpl implements PesajeService {
  private final PesajeRepository repo;

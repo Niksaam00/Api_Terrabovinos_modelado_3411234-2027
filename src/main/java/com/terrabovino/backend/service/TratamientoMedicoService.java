@@ -1,8 +1,9 @@
 package com.terrabovino.backend.service;
 
+import java.util.List;
+
 import com.terrabovino.backend.dto.request.TratamientoMedicoRequestDTO;
 import com.terrabovino.backend.dto.response.TratamientoMedicoResponseDTO;
-import java.util.List;
 public interface TratamientoMedicoService {
     List<TratamientoMedicoResponseDTO> obtenerTodos();
     TratamientoMedicoResponseDTO obtenerPorId(Long id);

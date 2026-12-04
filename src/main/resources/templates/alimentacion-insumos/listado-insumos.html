@@ -455,37 +455,8 @@
 
     <!-- Contenido Principal de la Vista -->
     <main class="app-content">
-<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4"><div><p class="green fw-bold mb-1">ALIMENTACIÓN E INSUMOS</p><h1 class="fw-bold">Listado de insumos</h1><p class="muted">Catálogo maestro de alimentos, medicamentos, vitaminas y suplementos disponibles en bodega.</p></div><div><a href="registrar-insumo.html" class="btn btn-success">Registrar insumo</a> <a href="inventario.html" class="btn btn-outline-success">Ver inventario</a></div></div>
-<div class="row g-3 mb-4">
-<div class="col-md-4"><div class="app-card"><div class="muted">Insumos catalogados</div><div class="app-kpi">34</div><span class="green">4 categorías operativas</span></div></div>
-<div class="col-md-4"><div class="app-card"><div class="muted">Con stock disponible</div><div class="app-kpi">31</div><span class="green">Listos para suministro</span></div></div>
-<div class="col-md-4"><div class="app-card"><div class="muted">Bajo punto de reorden</div><div class="app-kpi">3</div><span class="green">Requieren solicitud de compra</span></div></div>
-</div>
-<section class="app-card mb-4">
-<h2 class="h5 fw-bold mb-3">Buscar en el catálogo</h2>
-<form onsubmit="event.preventDefault();filtrarInsumos();">
-<div class="row g-3">
-<div class="col-md-5"><label class="form-label" for="ins-buscar">Nombre o código del insumo</label><input id="ins-buscar" class="form-control" type="search" placeholder="Ej. INS-014 · Concentrado Lechero"></div>
-<div class="col-md-4"><label class="form-label" for="ins-cat">Categoría</label><select id="ins-cat" class="form-select"><option value="">Todas las categorías</option><option>Alimentos</option><option>Vitaminas y minerales</option><option>Medicamentos</option></select></div>
-<div class="col-md-3 d-flex align-items-end"><button class="btn btn-success w-100" type="submit">Filtrar</button></div>
-</div>
-<p class="muted small mt-3 mb-0">El filtro funciona sobre los registros ilustrativos visibles en esta página.</p>
-</form>
-</section>
-<section class="app-card">
-<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3"><h2 class="h5 fw-bold mb-0">Insumos registrados</h2><span class="app-pill">Registros sincronizados</span></div>
-<div class="table-responsive"><table class="table table-hover" id="tabla-insumos">
-<thead><tr><th>Código</th><th>Insumo</th><th>Categoría</th><th>Unidad</th><th>Stock actual</th><th>Estado</th></tr></thead>
-<tbody>
-<tr><td>INS-001</td><td>Concentrado Lechero 18% PC (Bulto 40 kg)</td><td>Alimentos</td><td>Bulto</td><td>28 bultos</td><td><span class="app-pill">Disponible</span></td></tr>
-<tr><td>INS-008</td><td>Sal Mineralizada 8% Fósforo</td><td>Vitaminas y minerales</td><td>Bulto 40 kg</td><td>4 bultos</td><td><span class="app-pill">Stock bajo</span></td></tr>
-<tr><td>INS-015</td><td>Ceftiofur Sódico 50 mg/mL (Frasco 100 mL)</td><td>Medicamentos</td><td>Frasco</td><td>6 frascos</td><td><span class="app-pill">Disponible</span></td></tr>
-<tr><td>INS-021</td><td>Complejo ADE + Selenio (Frasco 250 mL)</td><td>Vitaminas y minerales</td><td>Frasco</td><td>9 frascos</td><td><span class="app-pill">Disponible</span></td></tr>
-</tbody></table></div>
-<p id="sin-resultados" class="muted mt-3" hidden>No se encontraron insumos con esos criterios.</p>
-</section>
-<div class="app-card mt-4 text-center"><h3 class="h6">Catálogo listo para conexión con compras</h3><p class="muted mb-0">Las entradas por compras y salidas por consumo podrán actualizar este listado automáticamente.</p></div>
-    </main>
+<div id="tb-module"></div>
+</main>
 
     <!-- Footer Unificado -->
     <footer class="app-footer">

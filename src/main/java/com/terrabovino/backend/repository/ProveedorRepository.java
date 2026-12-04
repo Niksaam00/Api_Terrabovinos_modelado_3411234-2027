@@ -1,5 +1,6 @@
 package com.terrabovino.backend.repository;
 
-import com.terrabovino.backend.model.Proveedor;
 import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.terrabovino.backend.model.Proveedor;
 public interface ProveedorRepository extends JpaRepository<Proveedor, Long> {}

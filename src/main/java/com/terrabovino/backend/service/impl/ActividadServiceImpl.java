@@ -1,25 +1,28 @@
 package com.terrabovino.backend.service.impl;
 
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.terrabovino.backend.dto.request.ActividadRequestDTO;
 import com.terrabovino.backend.dto.response.ActividadResponseDTO;
 import com.terrabovino.backend.exception.ResourceNotFoundException;
 import com.terrabovino.backend.model.Actividad;
 import com.terrabovino.backend.model.Finca;
-import com.terrabovino.backend.repository.ActividadRepository;
-import com.terrabovino.backend.repository.FincaRepository;
-import com.terrabovino.backend.service.ActividadService;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import com.terrabovino.backend.model.Lote;
 import com.terrabovino.backend.model.Potrero;
 import com.terrabovino.backend.model.Usuario;
+import com.terrabovino.backend.repository.ActividadRepository;
+import com.terrabovino.backend.repository.FincaRepository;
 import com.terrabovino.backend.repository.LoteRepository;
 import com.terrabovino.backend.repository.PotreroRepository;
 import com.terrabovino.backend.repository.UsuarioRepository;
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.stream.Collectors;
+import com.terrabovino.backend.service.ActividadService;
+
+import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor

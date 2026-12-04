@@ -1,8 +1,9 @@
 package com.terrabovino.backend.service;
 
+import java.util.List;
+
 import com.terrabovino.backend.dto.request.SeguimientoCrecimientoRequestDTO;
 import com.terrabovino.backend.dto.response.SeguimientoCrecimientoResponseDTO;
-import java.util.List;
 public interface SeguimientoCrecimientoService {
     List<SeguimientoCrecimientoResponseDTO> obtenerTodos();
     SeguimientoCrecimientoResponseDTO obtenerPorId(Long id);

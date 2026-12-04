@@ -1,18 +1,21 @@
 package com.terrabovino.backend.service.impl;
 
-import com.terrabovino.backend.dto.request.AnalisisLaboratorioRequestDTO;
-import com.terrabovino.backend.dto.response.AnalisisLaboratorioResponseDTO;
 import java.util.List;
-import com.terrabovino.backend.model.*;
-import com.terrabovino.backend.repository.AnalisisLaboratorioRepository;
-import com.terrabovino.backend.service.AnalisisLaboratorioService;
-import com.terrabovino.backend.exception.ResourceNotFoundException;
-import jakarta.persistence.EntityManager;
+
 import org.springframework.jdbc.core.JdbcTemplate;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.time.*;
+
+import com.terrabovino.backend.dto.request.AnalisisLaboratorioRequestDTO;
+import com.terrabovino.backend.dto.response.AnalisisLaboratorioResponseDTO;
+import com.terrabovino.backend.exception.ResourceNotFoundException;
+import com.terrabovino.backend.model.AnalisisLaboratorio;
+import com.terrabovino.backend.model.Bovino;
+import com.terrabovino.backend.repository.AnalisisLaboratorioRepository;
+import com.terrabovino.backend.service.AnalisisLaboratorioService;
+
+import jakarta.persistence.EntityManager;
+import lombok.RequiredArgsConstructor;
 @Service @RequiredArgsConstructor @Transactional
 public class AnalisisLaboratorioServiceImpl implements AnalisisLaboratorioService {
     private final AnalisisLaboratorioRepository repo;

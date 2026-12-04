@@ -1,18 +1,22 @@
 package com.terrabovino.backend.service.impl;
 
-import com.terrabovino.backend.dto.request.ControlVeterinarioRequestDTO;
-import com.terrabovino.backend.dto.response.ControlVeterinarioResponseDTO;
 import java.util.List;
-import com.terrabovino.backend.model.*;
-import com.terrabovino.backend.repository.ControlVeterinarioRepository;
-import com.terrabovino.backend.service.ControlVeterinarioService;
-import com.terrabovino.backend.exception.ResourceNotFoundException;
-import jakarta.persistence.EntityManager;
+
 import org.springframework.jdbc.core.JdbcTemplate;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.time.*;
+
+import com.terrabovino.backend.dto.request.ControlVeterinarioRequestDTO;
+import com.terrabovino.backend.dto.response.ControlVeterinarioResponseDTO;
+import com.terrabovino.backend.exception.ResourceNotFoundException;
+import com.terrabovino.backend.model.Bovino;
+import com.terrabovino.backend.model.ControlVeterinario;
+import com.terrabovino.backend.model.Usuario;
+import com.terrabovino.backend.repository.ControlVeterinarioRepository;
+import com.terrabovino.backend.service.ControlVeterinarioService;
+
+import jakarta.persistence.EntityManager;
+import lombok.RequiredArgsConstructor;
 @Service @RequiredArgsConstructor @Transactional
 public class ControlVeterinarioServiceImpl implements ControlVeterinarioService {
     private final ControlVeterinarioRepository repo;

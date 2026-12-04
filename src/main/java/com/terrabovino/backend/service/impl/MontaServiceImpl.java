@@ -1,18 +1,22 @@
 package com.terrabovino.backend.service.impl;
 
-import com.terrabovino.backend.dto.request.MontaRequestDTO;
-import com.terrabovino.backend.dto.response.MontaResponseDTO;
 import java.util.List;
-import com.terrabovino.backend.model.*;
-import com.terrabovino.backend.repository.MontaRepository;
-import com.terrabovino.backend.service.MontaService;
-import com.terrabovino.backend.exception.ResourceNotFoundException;
-import jakarta.persistence.EntityManager;
+
 import org.springframework.jdbc.core.JdbcTemplate;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.time.*;
+
+import com.terrabovino.backend.dto.request.MontaRequestDTO;
+import com.terrabovino.backend.dto.response.MontaResponseDTO;
+import com.terrabovino.backend.exception.ResourceNotFoundException;
+import com.terrabovino.backend.model.Bovino;
+import com.terrabovino.backend.model.Monta;
+import com.terrabovino.backend.model.Usuario;
+import com.terrabovino.backend.repository.MontaRepository;
+import com.terrabovino.backend.service.MontaService;
+
+import jakarta.persistence.EntityManager;
+import lombok.RequiredArgsConstructor;
 @Service @RequiredArgsConstructor @Transactional
 public class MontaServiceImpl implements MontaService {
     private final MontaRepository repo;

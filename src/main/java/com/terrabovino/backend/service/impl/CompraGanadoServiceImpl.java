@@ -1,18 +1,21 @@
 package com.terrabovino.backend.service.impl;
 
-import com.terrabovino.backend.dto.request.CompraGanadoRequestDTO;
-import com.terrabovino.backend.dto.response.CompraGanadoResponseDTO;
 import java.util.List;
-import com.terrabovino.backend.model.*;
-import com.terrabovino.backend.repository.CompraGanadoRepository;
-import com.terrabovino.backend.service.CompraGanadoService;
-import com.terrabovino.backend.exception.ResourceNotFoundException;
-import jakarta.persistence.EntityManager;
+
 import org.springframework.jdbc.core.JdbcTemplate;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.time.*;
+
+import com.terrabovino.backend.dto.request.CompraGanadoRequestDTO;
+import com.terrabovino.backend.dto.response.CompraGanadoResponseDTO;
+import com.terrabovino.backend.exception.ResourceNotFoundException;
+import com.terrabovino.backend.model.CompraGanado;
+import com.terrabovino.backend.model.Usuario;
+import com.terrabovino.backend.repository.CompraGanadoRepository;
+import com.terrabovino.backend.service.CompraGanadoService;
+
+import jakarta.persistence.EntityManager;
+import lombok.RequiredArgsConstructor;
 @Service @RequiredArgsConstructor @Transactional
 public class CompraGanadoServiceImpl implements CompraGanadoService {
     private final CompraGanadoRepository repo;

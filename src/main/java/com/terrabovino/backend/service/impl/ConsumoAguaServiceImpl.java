@@ -1,18 +1,23 @@
 package com.terrabovino.backend.service.impl;
 
-import com.terrabovino.backend.dto.request.ConsumoAguaRequestDTO;
-import com.terrabovino.backend.dto.response.ConsumoAguaResponseDTO;
 import java.util.List;
-import com.terrabovino.backend.model.*;
-import com.terrabovino.backend.repository.ConsumoAguaRepository;
-import com.terrabovino.backend.service.ConsumoAguaService;
-import com.terrabovino.backend.exception.ResourceNotFoundException;
-import jakarta.persistence.EntityManager;
+
 import org.springframework.jdbc.core.JdbcTemplate;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.time.*;
+
+import com.terrabovino.backend.dto.request.ConsumoAguaRequestDTO;
+import com.terrabovino.backend.dto.response.ConsumoAguaResponseDTO;
+import com.terrabovino.backend.exception.ResourceNotFoundException;
+import com.terrabovino.backend.model.ConsumoAgua;
+import com.terrabovino.backend.model.Finca;
+import com.terrabovino.backend.model.Lote;
+import com.terrabovino.backend.model.Potrero;
+import com.terrabovino.backend.repository.ConsumoAguaRepository;
+import com.terrabovino.backend.service.ConsumoAguaService;
+
+import jakarta.persistence.EntityManager;
+import lombok.RequiredArgsConstructor;
 @Service @RequiredArgsConstructor @Transactional
 public class ConsumoAguaServiceImpl implements ConsumoAguaService {
     private final ConsumoAguaRepository repo;

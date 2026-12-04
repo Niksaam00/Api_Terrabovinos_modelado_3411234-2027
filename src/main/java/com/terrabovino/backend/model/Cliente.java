@@ -1,9 +1,18 @@
 package com.terrabovino.backend.model;
 
-import jakarta.persistence.*;
-import java.time.*;
-import java.math.BigDecimal;
-import lombok.*;
+import java.time.LocalDateTime;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 @Entity
 @Table(name = "clientes")
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor
@@ -22,6 +31,7 @@ public class Cliente {
     private String direccion;
     @Column(name = "municipio", nullable = false, length = 100)
     private String municipio;
+    @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.ENUM)
     @Column(name = "tipo_cliente", nullable = false, columnDefinition = "ENUM('Frigorifico', 'Ganadero', 'Particular', 'Empresa')")
     private String tipoCliente;
     @Column(name = "created_at", updatable = false)

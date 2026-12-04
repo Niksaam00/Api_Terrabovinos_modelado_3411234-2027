@@ -1,11 +1,13 @@
 package com.terrabovino.backend.controller;
-import jakarta.servlet.http.HttpServletRequest;
+import java.util.Set;
+
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.servlet.ModelAndView;
-import org.springframework.http.HttpStatus;
-import java.util.Set;
+
+import jakarta.servlet.http.HttpServletRequest;
 @Controller
 public class VistaController {
     private static final Set<String> VISTAS = Set.of(

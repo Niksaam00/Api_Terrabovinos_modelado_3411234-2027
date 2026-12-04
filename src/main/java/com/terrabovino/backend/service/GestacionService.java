@@ -1,8 +1,9 @@
 package com.terrabovino.backend.service;
 
+import java.util.List;
+
 import com.terrabovino.backend.dto.request.GestacionRequestDTO;
 import com.terrabovino.backend.dto.response.GestacionResponseDTO;
-import java.util.List;
 public interface GestacionService {
     List<GestacionResponseDTO> obtenerTodos();
     GestacionResponseDTO obtenerPorId(Long id);

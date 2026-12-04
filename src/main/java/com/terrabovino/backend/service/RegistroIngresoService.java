@@ -1,8 +1,9 @@
 package com.terrabovino.backend.service;
 
+import java.util.List;
+
 import com.terrabovino.backend.dto.request.RegistroIngresoRequestDTO;
 import com.terrabovino.backend.dto.response.RegistroIngresoResponseDTO;
-import java.util.List;
 public interface RegistroIngresoService {
     List<RegistroIngresoResponseDTO> obtenerTodos();
     RegistroIngresoResponseDTO obtenerPorId(Long id);

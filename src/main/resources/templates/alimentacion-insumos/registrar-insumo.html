@@ -455,32 +455,8 @@
 
     <!-- Contenido Principal de la Vista -->
     <main class="app-content">
-<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4"><div><p class="green fw-bold mb-1">ALIMENTACIÓN E INSUMOS</p><h1 class="fw-bold">Registrar insumo</h1><p class="muted">Alta de alimentos, medicamentos, vitaminas y suplementos con control de stock mínimo y vencimiento.</p></div><div><a href="listado-insumos.html" class="btn btn-outline-success">Ver listado</a> <a href="inventario.html" class="btn btn-outline-secondary">Ir a inventario</a></div></div>
-<section class="app-card mb-4">
-<h2 class="h5 fw-bold mb-3">Ficha del nuevo insumo</h2>
-<form id="form-insumo">
-<div class="row g-3">
-<div class="col-md-4"><label class="form-label" for="reg-ins-codigo">Código interno</label><input id="reg-ins-codigo" class="form-control" type="text" placeholder="Ej. INS-035" required></div>
-<div class="col-md-8"><label class="form-label" for="reg-ins-nombre">Nombre comercial o descripción</label><input id="reg-ins-nombre" class="form-control" type="text" placeholder="Ej. Concentrado Novillas Levante 16% PC" required></div>
-<div class="col-md-4"><label class="form-label" for="reg-ins-categoria">Categoría</label><select id="reg-ins-categoria" class="form-select" required><option value="">Seleccionar...</option><option>Alimentos y concentrados</option><option>Medicamentos veterinarios</option><option>Vitaminas y minerales</option><option>Bioseguridad y desinfección</option></select></div>
-<div class="col-md-4"><label class="form-label" for="reg-ins-unidad">Unidad de medida</label><select id="reg-ins-unidad" class="form-select"><option>Bulto (40 kg)</option><option>Kilogramo (kg)</option><option>Frasco (mL)</option><option>Dosis / Unidad</option><option>Galón / Litro</option></select></div>
-<div class="col-md-4"><label class="form-label" for="reg-ins-ubicacion">Ubicación en bodega</label><input id="reg-ins-ubicacion" class="form-control" type="text" placeholder="Ej. Bodega Principal · Estiba 2"></div>
-<div class="col-md-4"><label class="form-label" for="reg-ins-inicial">Stock inicial</label><input id="reg-ins-inicial" class="form-control" type="number" min="0" step="0.5" placeholder="Ej. 20" required></div>
-<div class="col-md-4"><label class="form-label" for="reg-ins-minimo">Stock mínimo de alerta</label><input id="reg-ins-minimo" class="form-control" type="number" min="0" step="0.5" placeholder="Ej. 5"></div>
-<div class="col-md-4"><label class="form-label" for="reg-ins-vencimiento">Fecha de vencimiento</label><input id="reg-ins-vencimiento" class="form-control" type="date"></div>
-<div class="col-md-6"><label class="form-label" for="reg-ins-lote">Lote de fabricación / Registro ICA</label><input id="reg-ins-lote" class="form-control" type="text" placeholder="Ej. LOT-2026-884 · ICA 9412-AL"></div>
-<div class="col-md-6"><label class="form-label" for="reg-ins-proveedor">Proveedor habitual</label><input id="reg-ins-proveedor" class="form-control" type="text" placeholder="Ej. Agropecuaria El Valle S.A.S."></div>
-</div>
-<div class="mt-4"><button class="btn btn-success" type="submit">Guardar insumo</button> <button class="btn btn-outline-secondary" type="reset">Limpiar</button> <a href="listado-insumos.html" class="btn btn-outline-secondary">Cancelar</a></div>
-<p class="muted small mt-3 mb-0">Demostración: el formulario no guarda en una base de datos.</p>
-</form>
-</section>
-<section class="app-card"><h2 class="h5 fw-bold mb-3">Últimos insumos incorporados</h2>
-<div class="table-responsive"><table class="table table-hover"><thead><tr><th>Código</th><th>Insumo</th><th>Categoría</th><th>Stock inicial</th><th>Vencimiento</th><th>Estado</th></tr></thead><tbody>
-<tr><td>INS-034</td><td>Sal Mineralizada 8% Fósforo</td><td>Vitaminas y minerales</td><td>15 bultos</td><td>18/08/2027</td><td><span class="app-pill">Registrado</span></td></tr>
-<tr><td>INS-033</td><td>Ivermectina 1% L.A. (Frasco 500 mL)</td><td>Medicamentos</td><td>4 frascos</td><td>10/04/2027</td><td><span class="app-pill">Registrado</span></td></tr>
-</tbody></table></div></section>
-    </main>
+<div id="tb-module"></div>
+</main>
 
     <!-- Footer Unificado -->
     <footer class="app-footer">

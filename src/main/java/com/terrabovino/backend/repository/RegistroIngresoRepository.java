@@ -1,5 +1,6 @@
 package com.terrabovino.backend.repository;
 
-import com.terrabovino.backend.model.RegistroIngreso;
 import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.terrabovino.backend.model.RegistroIngreso;
 public interface RegistroIngresoRepository extends JpaRepository<RegistroIngreso, Long> {}

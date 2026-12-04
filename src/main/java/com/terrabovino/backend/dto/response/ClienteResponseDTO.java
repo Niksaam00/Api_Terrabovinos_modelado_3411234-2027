@@ -1,8 +1,8 @@
 package com.terrabovino.backend.dto.response;
 
-import java.time.*;
-import java.math.BigDecimal;
-import lombok.*;
+import java.time.LocalDateTime;
+
+import lombok.Data;
 @Data
 public class ClienteResponseDTO {
     private Long id;

@@ -1,18 +1,22 @@
 package com.terrabovino.backend.service.impl;
 
-import com.terrabovino.backend.dto.request.MortalidadRequestDTO;
-import com.terrabovino.backend.dto.response.MortalidadResponseDTO;
 import java.util.List;
-import com.terrabovino.backend.model.*;
-import com.terrabovino.backend.repository.MortalidadRepository;
-import com.terrabovino.backend.service.MortalidadService;
-import com.terrabovino.backend.exception.ResourceNotFoundException;
-import jakarta.persistence.EntityManager;
+
 import org.springframework.jdbc.core.JdbcTemplate;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.time.*;
+
+import com.terrabovino.backend.dto.request.MortalidadRequestDTO;
+import com.terrabovino.backend.dto.response.MortalidadResponseDTO;
+import com.terrabovino.backend.exception.ResourceNotFoundException;
+import com.terrabovino.backend.model.Bovino;
+import com.terrabovino.backend.model.Mortalidad;
+import com.terrabovino.backend.model.Usuario;
+import com.terrabovino.backend.repository.MortalidadRepository;
+import com.terrabovino.backend.service.MortalidadService;
+
+import jakarta.persistence.EntityManager;
+import lombok.RequiredArgsConstructor;
 @Service @RequiredArgsConstructor @Transactional
 public class MortalidadServiceImpl implements MortalidadService {
     private final MortalidadRepository repo;
